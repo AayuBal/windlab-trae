@@ -1,0 +1,95 @@
+@import "tailwindcss";
+
+/* ===== Dark SCADA theme tokens (Tailwind v4 @theme) ===== */
+@theme {
+  --color-scada-bg: #0b1120;
+  --color-scada-panel: #111827;
+  --color-scada-panel-2: #0f172a;
+  --color-scada-border: #1e293b;
+  --color-tech-cyan: #06b6d4;
+  --color-tech-cyan-dim: #0891b2;
+
+  --font-mono: ui-monospace, "SFMono-Regular", "Menlo", "Monaco", "Consolas",
+    "Liberation Mono", monospace;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background-color: #0b1120;
+  background-image:
+    radial-gradient(1200px 600px at 80% -10%, rgba(6, 182, 212, 0.08), transparent 60%),
+    radial-gradient(900px 500px at 10% 110%, rgba(16, 185, 129, 0.05), transparent 60%);
+  color: #e2e8f0;
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* slim industrial scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-thumb {
+  background: #1e293b;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #334155;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* Recharts dark overrides */
+.recharts-cartesian-axis-tick text {
+  fill: #64748b;
+  font-size: 10px;
+}
+.recharts-cartesian-grid line {
+  stroke: #1e293b;
+}
+.recharts-tooltip-wrapper {
+  outline: none;
+}
+.recharts-default-tooltip {
+  background-color: rgba(15, 23, 42, 0.95) !important;
+  border: 1px solid #1e293b !important;
+  border-radius: 6px !important;
+}
+
+/* 2D SVG 兜底动画 */
+@keyframes spin360 {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes windmove {
+  from {
+    transform: translateX(-40px);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.8;
+  }
+  to {
+    transform: translateX(640px);
+    opacity: 0;
+  }
+}
+@keyframes pulseGlow {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 1;
+  }
+}
