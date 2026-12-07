@@ -59,9 +59,9 @@ export default function TopNav({ onOpenWelcome }: { onOpenWelcome: () => void })
   }
 
   return (
-    <header className="pointer-events-none fixed inset-x-4 top-3 z-30 flex items-center justify-between">
+    <header className="pointer-events-none fixed inset-x-4 top-3 z-30 flex items-center justify-between max-md:grid max-md:grid-cols-2 max-md:top-2 max-md:gap-y-1 max-md:items-center">
       {/* Logo */}
-      <div className="island pointer-events-auto flex items-center gap-2 rounded-full py-1.5 pl-2 pr-3.5">
+      <div className="island pointer-events-auto flex items-center gap-2 rounded-full py-1.5 pl-2 pr-3.5 max-md:col-start-1 max-md:row-start-1 max-md:justify-self-start max-md:py-1 max-md:pl-1.5 max-md:pr-3">
         <div className="flex h-6 w-6 items-center justify-center rounded-full bg-white/[0.08]">
           <Wind className="h-3.5 w-3.5 text-zinc-100" />
         </div>
@@ -73,7 +73,7 @@ export default function TopNav({ onOpenWelcome }: { onOpenWelcome: () => void })
       </div>
 
       {/* 居中悬浮胶囊导航（layoutId 弹簧滑块） */}
-      <nav className="island pointer-events-auto flex items-center gap-0.5 rounded-full p-1">
+      <nav className="island pointer-events-auto flex items-center gap-0.5 rounded-full p-1 max-md:col-span-2 max-md:row-start-2 max-md:w-full max-md:justify-center">
         {TABS.map((tab) => {
           const Icon = tab.icon
           const active = viewMode === tab.id
@@ -82,7 +82,7 @@ export default function TopNav({ onOpenWelcome }: { onOpenWelcome: () => void })
               key={tab.id}
               whileTap={{ scale: 0.97 }}
               onClick={() => setViewMode(tab.id)}
-              className="relative flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[12px] font-medium"
+              className="relative flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[12px] font-medium max-md:flex-1 max-md:justify-center max-md:px-2 max-md:py-1.5"
             >
               {active && (
                 <motion.span
@@ -97,7 +97,7 @@ export default function TopNav({ onOpenWelcome }: { onOpenWelcome: () => void })
                 }`}
               />
               <span
-                className={`relative transition-colors ${
+                className={`relative whitespace-nowrap shrink-0 transition-colors ${
                   active ? 'text-zinc-50' : 'text-zinc-400 hover:text-zinc-200'
                 }`}
               >
@@ -109,7 +109,10 @@ export default function TopNav({ onOpenWelcome }: { onOpenWelcome: () => void })
       </nav>
 
       {/* 右上：新手引导菜单（?）+ AI 引擎设置（图标按钮 + Portal 居中弹窗） */}
-      <div ref={menuRef} className="pointer-events-auto relative flex items-center gap-1.5">
+      <div
+        ref={menuRef}
+        className="pointer-events-auto relative flex items-center gap-1.5 max-md:col-start-2 max-md:row-start-1 max-md:justify-self-end"
+      >
         <motion.button
           whileTap={{ scale: 0.97 }}
           onClick={() => setMenuOpen((v) => !v)}

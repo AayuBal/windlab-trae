@@ -18,6 +18,8 @@ html,
 body,
 #root {
   height: 100%;
+  /* 防横向滚动兜底：任何分辨率下都不出现意外水平滚动条 */
+  overflow-x: hidden;
 }
 
 body {
@@ -136,5 +138,24 @@ input[type='range'].obsidian-range::-moz-range-thumb {
   }
   50% {
     opacity: 1;
+  }
+}
+
+/* 隐藏滚动条但保留滚动能力（移动端横向滑动条 / 抽屉内部） */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* ===== 移动端竖屏（< 768px）兜底规则 =====
+   - 所有可点击按钮触控热区不小于 36×36px，便于手机单指操作
+   - 仅作用于移动端，桌面端（>= 768px）像素级保持不变 */
+@media (max-width: 767px) {
+  button {
+    min-height: 36px;
+    min-width: 36px;
   }
 }

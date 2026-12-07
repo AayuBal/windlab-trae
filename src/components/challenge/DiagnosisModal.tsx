@@ -31,8 +31,8 @@ function OptionGrid({
   selected: string | null
   onSelect: (id: string) => void
 }) {
-  // 根据选项数量自适应 4 / 5 列网格，一屏完整展示
-  const cols = options.length <= 4 ? 'grid-cols-2 sm:grid-cols-4' : 'grid-cols-2 sm:grid-cols-5'
+  // 移动端单列自适应高度（彻底解决文字截断）；≥768px 恢复 4 / 5 列网格
+  const cols = options.length <= 4 ? 'grid-cols-1 md:grid-cols-4' : 'grid-cols-1 md:grid-cols-5'
   return (
     <div className={`grid ${cols} gap-2`}>
       {options.map((o) => {
@@ -42,7 +42,7 @@ function OptionGrid({
             key={o.id}
             whileTap={{ scale: 0.96 }}
             onClick={() => onSelect(o.id)}
-            className={`flex h-[84px] flex-col items-start rounded-xl px-3 py-2 text-left transition-all ${
+            className={`flex min-h-[64px] flex-col items-start rounded-xl px-3 py-2 text-left transition-all md:h-[84px] ${
               active
                 ? 'bg-white/[0.11] ring-1 ring-white/[0.26] shadow-[0_0_0_1px_rgba(255,255,255,0.08)_inset]'
                 : 'bg-white/[0.035] ring-1 ring-white/[0.07] hover:bg-white/[0.06] hover:ring-white/[0.14]'
@@ -130,7 +130,7 @@ export default function DiagnosisModal({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.22 }}
-          className="fixed inset-0 z-50 flex items-center justify-center px-4 py-8"
+          className="fixed inset-0 z-50 flex items-center justify-center px-4 py-8 max-md:px-3 max-md:py-6"
           onClick={onClose}
         >
           {/* 半透明暗色遮罩——不遮死背景，3D 仍可见 */}
@@ -143,10 +143,10 @@ export default function DiagnosisModal({
             exit={{ opacity: 0, y: 8, scale: 0.98 }}
             transition={{ duration: 0.3, ease: EASE }}
             onClick={(e) => e.stopPropagation()}
-            className="island relative w-[580px] max-w-full overflow-hidden rounded-3xl p-5"
+            className="island relative flex w-[580px] max-w-full flex-col overflow-hidden rounded-3xl p-5 max-md:max-h-[90dvh] max-md:w-[calc(100vw-24px)] max-md:p-4"
           >
-            {/* 头部：机组 + 计时 + 关闭 */}
-            <div className="flex items-center gap-2">
+            {/* 头部：机组 + 计时 + 关闭（吸顶，不随内容滚动） */}
+            <div className="flex shrink-0 items-center gap-2">
               <div className="flex items-baseline gap-2">
                 <span className="text-[13px] font-semibold text-zinc-50">
                   诊断工单 · {turbineId}
@@ -166,8 +166,10 @@ export default function DiagnosisModal({
               </button>
             </div>
 
-            {/* 实时遥测速览 */}
-            <div className="mt-3 grid grid-cols-4 gap-2">
+            {/* 中部可滚动区：遥测 + 三步选择（移动端内部滚动，头部/底部固定） */}
+            <div className="flex-1 min-h-0 max-md:overflow-y-auto max-md:overscroll-contain">
+              {/* 实时遥测速览 */}
+              <div className="mt-3 grid grid-cols-4 gap-2 max-md:gap-1.5">
               {[
                 {
                   label: '风速',
@@ -268,9 +270,12 @@ export default function DiagnosisModal({
                 />
               </div>
             </div>
+            </div>
 
-            {/* 提交栏 */}
-            <div className="mt-4 flex items-center gap-2 rounded-2xl bg-white/[0.03] px-3 py-2.5 ring-1 ring-white/[0.06]">
+            {/* 底部：进度 + 提交（吸底，不随内容滚动） */}
+            <div className="shrink-0">
+              {/* 提交栏 */}
+              <div className="mt-4 flex items-center gap-2 rounded-2xl bg-white/[0.03] px-3 py-2.5 ring-1 ring-white/[0.06]">
               <div className="flex items-center gap-1 text-[11px] text-zinc-400">
                 进度
                 <span
@@ -304,10 +309,11 @@ export default function DiagnosisModal({
               </motion.button>
             </div>
 
-            {/* 底部提示 */}
-            <p className="mt-2 text-center text-[10px] text-zinc-600">
-              关闭后已选项自动保留 · 点击遮罩或 ESC 均可随时返回观察 3D / 曲线 / AI 导师
-            </p>
+              {/* 底部提示 */}
+              <p className="mt-2 text-center text-[10px] text-zinc-600">
+                关闭后已选项自动保留 · 点击遮罩或 ESC 均可随时返回观察 3D / 曲线 / AI 导师
+              </p>
+            </div>
           </motion.div>
         </motion.div>
       )}

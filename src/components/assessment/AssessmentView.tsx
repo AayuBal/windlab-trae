@@ -52,10 +52,10 @@ import {
 const OPTION_LETTERS = ['A', 'B', 'C', 'D']
 const EASE: [number, number, number, number] = [0.22, 1, 0.36, 1]
 
-const STEPS: { id: AssessmentStep; label: string }[] = [
-  { id: 'pre', label: '① 前测 · 体验前' },
-  { id: 'guide', label: '② WindLab 实训' },
-  { id: 'post', label: '③ 后测 · 增益报告' },
+const STEPS: { id: AssessmentStep; label: string; short: string }[] = [
+  { id: 'pre', label: '① 前测 · 体验前', short: '前测' },
+  { id: 'guide', label: '② WindLab 实训', short: '实训' },
+  { id: 'post', label: '③ 后测 · 增益报告', short: '后测' },
 ]
 
 function useElapsed(startedAt: number): number {
@@ -107,12 +107,17 @@ function downloadJson(record: AssessmentRecord): void {
 function Stepper({ step }: { step: AssessmentStep }) {
   const activeIndex = step === 'report' ? 2 : STEPS.findIndex((s) => s.id === step)
   return (
-    <div className="island flex items-center gap-2 rounded-2xl px-4 py-3">
+    <div className="island flex items-center gap-2 rounded-2xl px-4 py-3 max-md:gap-1 max-md:px-3 max-md:py-2">
       {STEPS.map((s, i) => {
         const done = i < activeIndex
         const active = i === activeIndex
+        const labelColor = active
+          ? 'text-zinc-50'
+          : done
+            ? 'text-emerald-400'
+            : 'text-zinc-500'
         return (
-          <div key={s.id} className="flex flex-1 items-center gap-2">
+          <div key={s.id} className="flex flex-1 items-center gap-2 max-md:gap-1">
             <span
               className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold ring-1 ${
                 active
@@ -124,14 +129,20 @@ function Stepper({ step }: { step: AssessmentStep }) {
             >
               {done ? <Check className="h-3.5 w-3.5" /> : i + 1}
             </span>
+            {/* 桌面端完整标签；移动端精简为短标签，确保 390px 内不向右裁切 */}
             <span
-              className={`whitespace-nowrap text-[11.5px] font-medium ${
-                active ? 'text-zinc-50' : done ? 'text-emerald-400' : 'text-zinc-500'
-              }`}
+              className={`whitespace-nowrap text-[11.5px] font-medium max-md:hidden ${labelColor}`}
             >
               {s.label}
             </span>
-            {i < STEPS.length - 1 && <span className="mx-1 h-px flex-1 bg-white/[0.08]" />}
+            <span
+              className={`whitespace-nowrap text-[11px] font-medium md:hidden ${labelColor}`}
+            >
+              {s.short}
+            </span>
+            {i < STEPS.length - 1 && (
+              <span className="mx-1 h-px flex-1 bg-white/[0.08] max-md:mx-0.5" />
+            )}
           </div>
         )
       })}
@@ -406,8 +417,8 @@ function ReportCard({
             前测 {record.pre.score} 分 → 后测 {record.post.score} 分
           </h2>
 
-          {/* 核心数字 */}
-          <div className="mt-4 grid grid-cols-4 gap-2">
+          {/* 核心数字：移动端 2 列留足呼吸感，桌面端保持 4 列 */}
+          <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-2">
             <StatBlock
               label="前测得分"
               value={`${record.pre.score}`}
@@ -510,7 +521,7 @@ function ReportCard({
               type="button"
               whileTap={{ scale: 0.97 }}
               onClick={onCopy}
-              className={`flex items-center gap-1.5 rounded-full px-4 py-2 text-[11.5px] font-semibold transition-colors ${
+              className={`flex max-md:flex-1 max-md:justify-center items-center gap-1.5 rounded-full px-4 py-2 text-[11.5px] font-semibold transition-colors ${
                 copied
                   ? 'bg-emerald-400/15 text-emerald-400 ring-1 ring-emerald-400/30'
                   : 'bg-zinc-100 text-zinc-900 hover:bg-white'
@@ -523,7 +534,7 @@ function ReportCard({
               type="button"
               whileTap={{ scale: 0.97 }}
               onClick={onExport}
-              className="flex items-center gap-1.5 rounded-full bg-white/[0.06] px-4 py-2 text-[11.5px] font-semibold text-zinc-200 ring-1 ring-white/[0.10] transition-colors hover:bg-white/[0.10]"
+              className="flex max-md:flex-1 max-md:justify-center items-center gap-1.5 rounded-full bg-white/[0.06] px-4 py-2 text-[11.5px] font-semibold text-zinc-200 ring-1 ring-white/[0.10] transition-colors hover:bg-white/[0.10]"
             >
               <Download className="h-3.5 w-3.5" />
               导出 JSON
@@ -656,7 +667,7 @@ export default function AssessmentView() {
   const record = buildRecordFromSession(session)
 
   return (
-    <div className="absolute inset-0 overflow-y-auto px-6 pb-8 pt-20">
+    <div className="absolute inset-0 overflow-y-auto px-6 pb-8 pt-20 max-md:px-4 max-md:pt-[108px]">
       <div className="mx-auto w-full max-w-3xl space-y-3">
         <Stepper step={session.step} />
 

@@ -106,9 +106,9 @@ export default function ChallengeView({
     return <StartCard onStart={startChallenge} />
   }
 
-  // 抽屉底部居中导引条（覆盖 Viewport3D 的情景条）
-  const guideBarOffset = drawerOpen ? 'right-[388px]' : 'right-4'
-
+  // 桌面：导引条居中于底部（左 Dock 272px / 右抽屉 388px 之间）；移动端：全宽贴底
+  const guideBarOffset = drawerOpen ? 'md:right-[388px]' : 'md:right-4'
+  // 移动端：Sheet 拉起按钮上移，避开底部全宽导引条
   return (
     <>
       <MonitorDrawer
@@ -118,12 +118,12 @@ export default function ChallengeView({
         onOpenForm={() => setFormOpen(true)}
       />
 
-      {/* 闯关模式底部居中导引条（z-20，覆盖 Viewport3D 的情景条） */}
+      {/* 闯关模式底部导引条（z-20；移动端全宽贴底，绝不裁切出右侧屏幕） */}
       <AnimatePresence initial={false}>
         {phase === 'running' && (
           <div
             key="challenge-guide"
-            className={`pointer-events-none absolute bottom-4 left-[272px] z-20 flex justify-center ${guideBarOffset}`}
+            className={`pointer-events-none absolute z-20 flex justify-center bottom-3 left-3 right-3 md:bottom-4 md:left-[272px] ${guideBarOffset}`}
           >
             <ChallengeGuideBar onOpenForm={() => setFormOpen(true)} />
           </div>

@@ -9,6 +9,8 @@ import type { PartId, ScenarioId } from '../../types'
 
 export interface SceneCallbacks {
   onPartClick?: (part: PartId | null) => void
+  /** 移动端竖屏：相机推远 +12%、目标点 Y 下调 3 单位，确保完整风机优雅居中 */
+  isMobile?: boolean
 }
 
 /** 透视标注层锚点：部件 3D 世界坐标投影到屏幕像素（alpha=0 表示当前应隐藏） */
@@ -351,6 +353,10 @@ export class WindTurbineScene {
   private selectedPart: PartId | null = null
   private targetYaw = 0
   private drawerInset = 0
+  /** 默认全景相机位置（桌面端 = DEFAULT_CAMERA_POS；移动端竖屏 = 推远 +12% 后的位置） */
+  private defaultPos = DEFAULT_CAMERA_POS.clone()
+  /** 默认全景相机注视点（移动端 Y 略微下调以补偿竖屏宽高比） */
+  private defaultTarget = CAMERA_TARGET.clone()
   private camAnim: CamAnim | null = null
 
   // 点击判定
@@ -363,11 +369,21 @@ export class WindTurbineScene {
     this.container = container
     this.cb = cb
 
+    // 移动端竖屏：默认相机沿视线方向推远 +12%、目标点 Y 下调 3 单位补偿竖屏宽高比
+    if (cb.isMobile) {
+      const dir = new THREE.Vector3()
+        .subVectors(DEFAULT_CAMERA_POS, CAMERA_TARGET)
+        .normalize()
+      const dist = DEFAULT_CAMERA_POS.distanceTo(CAMERA_TARGET) * 1.12
+      this.defaultPos.copy(CAMERA_TARGET).addScaledVector(dir, dist)
+      this.defaultTarget.y = CAMERA_TARGET.y - 3
+    }
+
     const w = container.clientWidth || 800
     const h = container.clientHeight || 600
 
     this.camera = new THREE.PerspectiveCamera(CAMERA_FOV, w / h, 0.5, 1200)
-    this.camera.position.copy(DEFAULT_CAMERA_POS)
+    this.camera.position.copy(this.defaultPos)
 
     this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true })
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
@@ -382,7 +398,7 @@ export class WindTurbineScene {
     this.controls = new OrbitControls(this.camera, this.renderer.domElement)
     this.controls.enableDamping = true
     this.controls.dampingFactor = 0.08
-    this.controls.target.copy(CAMERA_TARGET)
+    this.controls.target.copy(this.defaultTarget)
     this.controls.minDistance = 8
     this.controls.maxDistance = 320
     this.controls.maxPolarAngle = Math.PI / 2.05
@@ -1708,7 +1724,7 @@ export class WindTurbineScene {
   /** 视角重置：丝滑拉回居中全景（透视标注层同步淡出） */
   resetCamera() {
     this.calloutsOn = false
-    this.startCamAnim(DEFAULT_CAMERA_POS.clone(), CAMERA_TARGET.clone(), 0.95)
+    this.startCamAnim(this.defaultPos.clone(), this.defaultTarget.clone(), 0.95)
   }
 
   /** 部件 3D 坐标 → 2D 屏幕坐标（供透视标注层渲染引导线标签） */
