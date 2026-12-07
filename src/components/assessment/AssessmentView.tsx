@@ -3,6 +3,7 @@
 // 会话与历史记录均持久化在浏览器 localStorage，纯前端实现。
 
 import { useEffect, useMemo, useState } from 'react'
+import { motion } from 'framer-motion'
 import {
   ArrowRight,
   Check,
@@ -49,6 +50,7 @@ import {
 } from '../../lib/assessment'
 
 const OPTION_LETTERS = ['A', 'B', 'C', 'D']
+const EASE: [number, number, number, number] = [0.22, 1, 0.36, 1]
 
 const STEPS: { id: AssessmentStep; label: string }[] = [
   { id: 'pre', label: '① 前测 · 体验前' },
@@ -105,31 +107,31 @@ function downloadJson(record: AssessmentRecord): void {
 function Stepper({ step }: { step: AssessmentStep }) {
   const activeIndex = step === 'report' ? 2 : STEPS.findIndex((s) => s.id === step)
   return (
-    <div className="flex items-center gap-2 rounded-xl border border-scada-border bg-scada-panel/70 px-4 py-3">
+    <div className="island flex items-center gap-2 rounded-2xl px-4 py-3">
       {STEPS.map((s, i) => {
         const done = i < activeIndex
         const active = i === activeIndex
         return (
           <div key={s.id} className="flex flex-1 items-center gap-2">
             <span
-              className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-bold ring-1 ${
+              className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold ring-1 ${
                 active
-                  ? 'bg-tech-cyan/20 text-tech-cyan ring-tech-cyan/50'
+                  ? 'bg-zinc-100 text-zinc-900 ring-zinc-100'
                   : done
-                    ? 'bg-emerald-500/15 text-emerald-400 ring-emerald-500/40'
-                    : 'bg-scada-bg text-slate-500 ring-scada-border'
+                    ? 'bg-emerald-400/15 text-emerald-400 ring-emerald-400/30'
+                    : 'bg-white/[0.04] text-zinc-500 ring-white/[0.08]'
               }`}
             >
               {done ? <Check className="h-3.5 w-3.5" /> : i + 1}
             </span>
             <span
-              className={`whitespace-nowrap text-[11px] font-medium ${
-                active ? 'text-slate-100' : done ? 'text-emerald-400' : 'text-slate-500'
+              className={`whitespace-nowrap text-[11.5px] font-medium ${
+                active ? 'text-zinc-50' : done ? 'text-emerald-400' : 'text-zinc-500'
               }`}
             >
               {s.label}
             </span>
-            {i < STEPS.length - 1 && <span className="mx-1 h-px flex-1 bg-scada-border" />}
+            {i < STEPS.length - 1 && <span className="mx-1 h-px flex-1 bg-white/[0.08]" />}
           </div>
         )
       })}
@@ -137,7 +139,7 @@ function Stepper({ step }: { step: AssessmentStep }) {
   )
 }
 
-// ---------- 答题器 ----------
+// ---------- 答题器（作答期只显示中性编号，不暴露考点） ----------
 function QuizRunner({
   questions,
   answers,
@@ -161,9 +163,9 @@ function QuizRunner({
 
   return (
     <div className="space-y-3">
-      <div className="flex items-center justify-between rounded-lg border border-tech-cyan/30 bg-tech-cyan/5 px-3 py-2">
-        <span className="text-[11px] text-slate-300">{hint}</span>
-        <span className="flex shrink-0 items-center gap-1 rounded bg-scada-bg px-2 py-0.5 font-mono text-[11px] text-amber-400 ring-1 ring-scada-border">
+      <div className="flex items-center justify-between gap-3 rounded-2xl bg-white/[0.03] px-3.5 py-2.5 ring-1 ring-white/[0.06]">
+        <span className="text-[11.5px] leading-relaxed text-zinc-400">{hint}</span>
+        <span className="flex shrink-0 items-center gap-1 font-mono text-[11.5px] tabular-nums text-amber-400">
           <Timer className="h-3 w-3" />
           {elapsed}s
         </span>
@@ -172,65 +174,78 @@ function QuizRunner({
       {questions.map((q, qi) => (
         <div
           key={q.id}
-          className="rounded-xl border border-scada-border bg-scada-panel/70 p-3.5"
+          className="rounded-2xl bg-white/[0.03] p-4 ring-1 ring-white/[0.06]"
         >
-          <div className="mb-2 flex items-start gap-2">
-            <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-tech-cyan/15 text-[10px] font-bold text-tech-cyan ring-1 ring-tech-cyan/40">
+          <div className="mb-2.5 flex items-start gap-2.5">
+            <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white/[0.08] text-[10px] font-semibold text-zinc-200">
               {qi + 1}
             </span>
             <div className="min-w-0">
-              <span className="text-[10px] text-slate-500">情景题 {qi + 1}/{questions.length} · SCADA 诊断</span>
-              <p className="mt-1 text-[12px] leading-relaxed text-slate-200">{q.scenario}</p>
+              <span className="font-mono text-[10.5px] tracking-wide text-zinc-500">
+                SCADA 诊断题 {qi + 1}/{questions.length}
+              </span>
+              <p className="mt-1.5 text-[12.5px] leading-relaxed text-zinc-100">{q.scenario}</p>
             </div>
           </div>
           <div className="mt-2 grid gap-1.5">
             {q.options.map((opt, oi) => {
               const selected = answers[q.id] === oi
               return (
-                <button
+                <motion.button
                   key={oi}
                   type="button"
+                  whileTap={{ scale: 0.97 }}
                   onClick={() => onSelect(q.id, oi)}
-                  className={`flex items-start gap-2 rounded-lg border px-2.5 py-2 text-left transition ${
+                  className={`flex items-start gap-2 rounded-xl px-3 py-2.5 text-left transition-colors ${
                     selected
-                      ? 'border-tech-cyan/70 bg-tech-cyan/10 ring-1 ring-tech-cyan/50'
-                      : 'border-scada-border bg-scada-bg/50 hover:border-slate-600'
+                      ? 'bg-white/[0.09] ring-1 ring-white/[0.20]'
+                      : 'bg-white/[0.02] hover:bg-white/[0.05]'
                   }`}
                 >
                   <span
-                    className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full border text-[9px] font-bold ${
-                      selected ? 'border-tech-cyan bg-tech-cyan/20 text-tech-cyan' : 'border-slate-600 text-slate-500'
+                    className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border text-[9px] font-semibold ${
+                      selected
+                        ? 'border-zinc-100 bg-zinc-100 text-zinc-900'
+                        : 'border-zinc-600 text-zinc-500'
                     }`}
                   >
                     {OPTION_LETTERS[oi]}
                   </span>
-                  <span className={`text-[11.5px] leading-snug ${selected ? 'text-tech-cyan' : 'text-slate-300'}`}>
+                  <span
+                    className={`text-[12px] leading-snug ${
+                      selected ? 'text-zinc-50' : 'text-zinc-300'
+                    }`}
+                  >
                     {opt}
                   </span>
-                </button>
+                </motion.button>
               )
             })}
           </div>
         </div>
       ))}
 
-      <div className="flex items-center gap-3 rounded-xl border border-scada-border bg-scada-panel/70 px-4 py-3">
-        <span className="text-[11px] text-slate-400">
-          已完成 <span className={complete ? 'text-emerald-400' : 'text-amber-400'}>{answered}/{questions.length}</span>
+      <div className="flex items-center gap-3 rounded-2xl bg-white/[0.03] px-4 py-3 ring-1 ring-white/[0.06]">
+        <span className="text-[11.5px] text-zinc-400">
+          已完成{' '}
+          <span className={complete ? 'text-emerald-400' : 'text-amber-400'}>
+            {answered}/{questions.length}
+          </span>
         </span>
-        <button
+        <motion.button
           type="button"
+          whileTap={complete ? { scale: 0.97 } : undefined}
           disabled={!complete}
           onClick={onSubmit}
-          className={`ml-auto flex items-center gap-1.5 rounded-md px-5 py-2 text-[12px] font-semibold transition ${
+          className={`ml-auto flex items-center gap-1.5 rounded-full px-5 py-2 text-[12px] font-semibold transition-colors ${
             complete
-              ? 'bg-tech-cyan/20 text-tech-cyan ring-1 ring-tech-cyan/50 hover:bg-tech-cyan/30'
-              : 'cursor-not-allowed bg-scada-bg text-slate-600 ring-1 ring-scada-border'
+              ? 'bg-zinc-100 text-zinc-900 hover:bg-white'
+              : 'cursor-not-allowed bg-white/[0.04] text-zinc-600'
           }`}
         >
           {submitLabel}
           <ArrowRight className="h-3.5 w-3.5" />
-        </button>
+        </motion.button>
       </div>
     </div>
   )
@@ -254,58 +269,68 @@ function GuideCard({
     '在故障诊断闯关中完成一次完整工单作答，体验 AI 导师的苏格拉底式引导',
   ]
   return (
-    <div className="rounded-2xl border border-scada-border bg-scada-panel/80 p-6">
+    <div className="island rounded-3xl p-6">
       <div className="flex items-center gap-3">
-        <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-tech-cyan/15 ring-1 ring-tech-cyan/40">
-          <Lightbulb className="h-6 w-6 text-tech-cyan" />
+        <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/[0.06] ring-1 ring-white/[0.08]">
+          <Lightbulb className="h-5 w-5 text-zinc-200" />
         </div>
         <div>
-          <h2 className="text-lg font-bold text-slate-100">前测已记录，开始 5 分钟 WindLab 实训</h2>
-          <p className="text-[11px] text-slate-400">
-            前测得分 <span className="font-mono text-tech-cyan">{preScore} / 100</span> 已暂存（答案未公开），实训后再做同考点变式后测
+          <h2 className="text-lg font-semibold tracking-tight text-zinc-50">
+            前测已记录，开始 5 分钟 WindLab 实训
+          </h2>
+          <p className="text-[11.5px] text-zinc-400">
+            前测得分{' '}
+            <span className="font-mono text-zinc-100">{preScore} / 100</span>{' '}
+            已暂存（答案未公开），实训后再做同考点变式后测
           </p>
         </div>
       </div>
 
       <div className="mt-4 space-y-2">
         {tips.map((t, i) => (
-          <div key={i} className="flex items-start gap-2 rounded-lg bg-scada-bg/60 px-3 py-2 ring-1 ring-scada-border">
-            <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-tech-cyan/15 text-[9px] font-bold text-tech-cyan">
+          <div
+            key={i}
+            className="flex items-start gap-2 rounded-xl bg-white/[0.03] px-3 py-2.5 ring-1 ring-white/[0.06]"
+          >
+            <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-white/[0.08] text-[9px] font-semibold text-zinc-300">
               {i + 1}
             </span>
-            <span className="text-[11.5px] leading-relaxed text-slate-300">{t}</span>
+            <span className="text-[12px] leading-relaxed text-zinc-300">{t}</span>
           </div>
         ))}
       </div>
 
       <div className="mt-5 grid grid-cols-2 gap-2.5">
-        <button
+        <motion.button
           type="button"
+          whileTap={{ scale: 0.97 }}
           onClick={onGoLab}
-          className="flex items-center justify-center gap-2 rounded-lg border border-tech-cyan/40 bg-tech-cyan/10 px-4 py-3 text-[12.5px] font-semibold text-tech-cyan transition hover:bg-tech-cyan/20"
+          className="flex items-center justify-center gap-2 rounded-full bg-white/[0.06] px-4 py-3 text-[12.5px] font-semibold text-zinc-100 ring-1 ring-white/[0.10] transition-colors hover:bg-white/[0.10]"
         >
           <FlaskConical className="h-4 w-4" />
           前往 3D 实验室实训 5 分钟
-        </button>
-        <button
+        </motion.button>
+        <motion.button
           type="button"
+          whileTap={{ scale: 0.97 }}
           onClick={onGoChallenge}
-          className="flex items-center justify-center gap-2 rounded-lg border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-[12.5px] font-semibold text-amber-400 transition hover:bg-amber-500/20"
+          className="flex items-center justify-center gap-2 rounded-full bg-white/[0.06] px-4 py-3 text-[12.5px] font-semibold text-zinc-100 ring-1 ring-white/[0.10] transition-colors hover:bg-white/[0.10]"
         >
           <Target className="h-4 w-4" />
           前往闯关台实训 5 分钟
-        </button>
+        </motion.button>
       </div>
 
-      <button
+      <motion.button
         type="button"
+        whileTap={{ scale: 0.97 }}
         onClick={onNext}
-        className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-lg bg-scada-bg px-4 py-2.5 text-[12px] font-medium text-slate-300 ring-1 ring-scada-border transition hover:text-tech-cyan"
+        className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-full bg-zinc-100 px-4 py-2.5 text-[12px] font-semibold text-zinc-900 transition-colors hover:bg-white"
       >
         我已完成实训，进入后测
         <ArrowRight className="h-3.5 w-3.5" />
-      </button>
-      <p className="mt-2 text-center text-[10px] text-slate-500">
+      </motion.button>
+      <p className="mt-2.5 text-center text-[10.5px] text-zinc-500">
         切换到其他 Tab 实训时，本页进度已自动保存在浏览器本地，返回后可继续。
       </p>
     </div>
@@ -325,10 +350,14 @@ function StatBlock({
   accent: string
 }) {
   return (
-    <div className="rounded-xl border border-scada-border bg-scada-bg/60 px-3 py-2.5 ring-1 ring-scada-border">
-      <div className="text-[10px] text-slate-500">{label}</div>
-      <div className={`mt-1 font-mono text-xl font-bold leading-none ${accent}`}>{value}</div>
-      <div className="mt-1 text-[9.5px] text-slate-500">{sub}</div>
+    <div className="rounded-2xl bg-white/[0.03] px-3 py-3 ring-1 ring-white/[0.06]">
+      <div className="text-[11px] text-zinc-500">{label}</div>
+      <div
+        className={`mt-1.5 font-mono text-2xl font-semibold leading-none tabular-nums ${accent}`}
+      >
+        {value}
+      </div>
+      <div className="mt-1.5 text-[10.5px] text-zinc-500">{sub}</div>
     </div>
   )
 }
@@ -367,14 +396,13 @@ function ReportCard({
   return (
     <div className="space-y-3">
       {/* 报告主卡 */}
-      <div className="overflow-hidden rounded-2xl border border-scada-border bg-scada-panel/80">
-        <div className="h-1 w-full bg-gradient-to-r from-tech-cyan to-emerald-500" />
-        <div className="p-5">
-          <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.2em] text-slate-500">
-            <TrendingUp className="h-3.5 w-3.5 text-tech-cyan" />
+      <div className="island overflow-hidden rounded-3xl">
+        <div className="p-6">
+          <div className="flex items-center gap-2 text-[10.5px] uppercase tracking-[0.18em] text-zinc-500">
+            <TrendingUp className="h-3.5 w-3.5 text-zinc-500" />
             学习增益对比报告卡
           </div>
-          <h2 className="mt-1 text-lg font-bold text-slate-100">
+          <h2 className="mt-1.5 text-lg font-semibold tracking-tight text-zinc-50">
             前测 {record.pre.score} 分 → 后测 {record.post.score} 分
           </h2>
 
@@ -384,7 +412,7 @@ function ReportCard({
               label="前测得分"
               value={`${record.pre.score}`}
               sub={`正确率 ${record.pre.accuracyPct}% · ${record.pre.elapsedSec}s`}
-              accent="text-slate-100"
+              accent="text-zinc-100"
             />
             <StatBlock
               label="后测得分"
@@ -401,44 +429,60 @@ function ReportCard({
             <StatBlock
               label="耗时变化"
               value={`${record.deltaElapsedSec > 0 ? '+' : ''}${record.deltaElapsedSec}s`}
-              sub={faster ? `加快 ${Math.abs(record.deltaElapsedSec)} 秒` : `增加 ${Math.abs(record.deltaElapsedSec)} 秒`}
-              accent={faster ? 'text-tech-cyan' : 'text-amber-400'}
+              sub={
+                faster
+                  ? `加快 ${Math.abs(record.deltaElapsedSec)} 秒`
+                  : `增加 ${Math.abs(record.deltaElapsedSec)} 秒`
+              }
+              accent={faster ? 'text-zinc-100' : 'text-amber-400'}
             />
           </div>
 
           {/* 对比柱状图 */}
-          <div className="mt-4 rounded-xl border border-scada-border bg-scada-bg/50 p-3">
-            <div className="mb-1 text-[11px] font-semibold text-slate-300">前测 vs 后测得分对比（满分 100）</div>
+          <div className="mt-4 rounded-2xl bg-white/[0.03] p-4 ring-1 ring-white/[0.06]">
+            <div className="mb-1 text-[12px] font-medium text-zinc-300">
+              前测 vs 后测得分对比（满分 100）
+            </div>
             <ResponsiveContainer width="100%" height={210}>
               <BarChart data={chartData} margin={{ top: 26, right: 24, left: -12, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#1E293B" vertical={false} />
+                <CartesianGrid
+                  strokeDasharray="3 3"
+                  stroke="rgba(255,255,255,0.05)"
+                  vertical={false}
+                />
                 <XAxis
                   dataKey="name"
-                  tick={{ fill: '#94A3B8', fontSize: 12 }}
+                  tick={{ fill: '#A1A1AA', fontSize: 12 }}
                   tickLine={false}
-                  axisLine={{ stroke: '#1E293B' }}
+                  axisLine={false}
                 />
                 <YAxis
                   domain={[0, 100]}
-                  tick={{ fill: '#64748B', fontSize: 10 }}
+                  tick={{ fill: '#71717A', fontSize: 10 }}
                   tickLine={false}
-                  axisLine={{ stroke: '#1E293B' }}
+                  axisLine={false}
                 />
                 <Tooltip
-                  cursor={{ fill: 'rgba(6,182,212,0.08)' }}
+                  cursor={{ fill: 'rgba(255,255,255,0.04)' }}
                   contentStyle={{
-                    backgroundColor: 'rgba(15,23,42,0.95)',
-                    border: '1px solid #1E293B',
-                    borderRadius: 6,
+                    backgroundColor: 'rgba(18,18,22,0.92)',
+                    border: '1px solid rgba(255,255,255,0.08)',
+                    borderRadius: 10,
                     fontSize: 11,
                   }}
-                  labelStyle={{ color: '#94A3B8' }}
+                  labelStyle={{ color: '#A1A1AA' }}
                 />
-                <Bar dataKey="得分" radius={[6, 6, 0, 0]} barSize={68}>
+                <Bar dataKey="得分" radius={[8, 8, 0, 0]} barSize={64}>
                   {chartData.map((d, i) => (
-                    <Cell key={d.name} fill={i === 0 ? '#06B6D4' : '#10B981'} />
+                    <Cell key={d.name} fill={i === 0 ? '#71717A' : '#34D399'} />
                   ))}
-                  <LabelList dataKey="得分" position="top" fill="#E2E8F0" fontSize={14} fontWeight={700} />
+                  <LabelList
+                    dataKey="得分"
+                    position="top"
+                    fill="#FAFAFA"
+                    fontSize={14}
+                    fontWeight={600}
+                  />
                 </Bar>
               </BarChart>
             </ResponsiveContainer>
@@ -446,8 +490,8 @@ function ReportCard({
 
           {/* 体验反馈 */}
           <label className="mt-4 block">
-            <span className="mb-1 flex items-center gap-1 text-[11px] font-semibold text-slate-300">
-              <Lightbulb className="h-3.5 w-3.5 text-tech-cyan" />
+            <span className="mb-1.5 flex items-center gap-1 text-[12px] font-medium text-zinc-300">
+              <Lightbulb className="h-3.5 w-3.5 text-zinc-500" />
               一句真实体验反馈
             </span>
             <textarea
@@ -456,48 +500,51 @@ function ReportCard({
               rows={2}
               maxLength={140}
               placeholder="例如：通过油温+振动的组合证据，我能更快锁定齿轮箱故障了……"
-              className="w-full resize-none rounded-md border border-scada-border bg-scada-bg px-3 py-2 text-[11.5px] text-slate-200 outline-none placeholder:text-slate-600 focus:border-tech-cyan/60"
+              className="w-full resize-none rounded-xl border border-white/[0.08] bg-white/[0.04] px-3 py-2 text-[12px] text-zinc-100 outline-none transition-colors placeholder:text-zinc-600 focus:border-white/25"
             />
           </label>
 
           {/* 操作按钮 */}
           <div className="mt-3 flex flex-wrap items-center gap-2">
-            <button
+            <motion.button
               type="button"
+              whileTap={{ scale: 0.97 }}
               onClick={onCopy}
-              className={`flex items-center gap-1.5 rounded-md px-3 py-2 text-[11px] font-semibold ring-1 transition ${
+              className={`flex items-center gap-1.5 rounded-full px-4 py-2 text-[11.5px] font-semibold transition-colors ${
                 copied
-                  ? 'bg-emerald-500/15 text-emerald-400 ring-emerald-500/40'
-                  : 'bg-tech-cyan/15 text-tech-cyan ring-tech-cyan/40 hover:bg-tech-cyan/25'
+                  ? 'bg-emerald-400/15 text-emerald-400 ring-1 ring-emerald-400/30'
+                  : 'bg-zinc-100 text-zinc-900 hover:bg-white'
               }`}
             >
               {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
               {copied ? '已复制 Markdown' : '复制 Markdown 实测结果'}
-            </button>
-            <button
+            </motion.button>
+            <motion.button
               type="button"
+              whileTap={{ scale: 0.97 }}
               onClick={onExport}
-              className="flex items-center gap-1.5 rounded-md bg-scada-bg px-3 py-2 text-[11px] font-semibold text-slate-300 ring-1 ring-scada-border transition hover:text-tech-cyan"
+              className="flex items-center gap-1.5 rounded-full bg-white/[0.06] px-4 py-2 text-[11.5px] font-semibold text-zinc-200 ring-1 ring-white/[0.10] transition-colors hover:bg-white/[0.10]"
             >
               <Download className="h-3.5 w-3.5" />
               导出 JSON
-            </button>
-            <button
+            </motion.button>
+            <motion.button
               type="button"
+              whileTap={{ scale: 0.97 }}
               onClick={onRestart}
-              className="ml-auto flex items-center gap-1.5 rounded-md bg-scada-bg px-3 py-2 text-[11px] font-medium text-slate-300 ring-1 ring-scada-border transition hover:text-slate-100"
+              className="ml-auto flex items-center gap-1.5 rounded-full px-3.5 py-2 text-[11.5px] font-medium text-zinc-400 transition-colors hover:bg-white/[0.06] hover:text-zinc-100"
             >
               <RotateCcw className="h-3.5 w-3.5" />
               重新测试
-            </button>
+            </motion.button>
           </div>
         </div>
       </div>
 
-      {/* 后测考点解析 */}
-      <div className="rounded-2xl border border-scada-border bg-scada-panel/80 p-5">
-        <h3 className="mb-3 flex items-center gap-1.5 text-[12px] font-semibold text-slate-100">
-          <ClipboardList className="h-4 w-4 text-tech-cyan" />
+      {/* 后测考点解析（提交后才揭示考点） */}
+      <div className="island rounded-3xl p-6">
+        <h3 className="mb-3.5 flex items-center gap-1.5 text-[12.5px] font-semibold text-zinc-100">
+          <ClipboardList className="h-4 w-4 text-zinc-400" />
           后测考点解析（提交后解锁）
         </h3>
         <div className="space-y-2.5">
@@ -505,26 +552,31 @@ function ReportCard({
             const chosen = record.post.answers[q.id]
             const ok = chosen === q.answer
             return (
-              <div key={q.id} className="rounded-lg border border-scada-border bg-scada-bg/50 p-3">
-                <div className="flex items-start gap-2">
+              <div
+                key={q.id}
+                className="rounded-2xl bg-white/[0.03] p-3.5 ring-1 ring-white/[0.06]"
+              >
+                <div className="flex items-start gap-2.5">
                   <span
                     className={`mt-0.5 flex h-4.5 w-4.5 shrink-0 items-center justify-center rounded-full ${
-                      ok ? 'bg-emerald-500/15 text-emerald-400' : 'bg-red-500/15 text-red-400'
+                      ok ? 'bg-emerald-400/15 text-emerald-400' : 'bg-red-400/15 text-red-400'
                     }`}
                   >
                     {ok ? <Check className="h-3 w-3" /> : <X className="h-3 w-3" />}
                   </span>
                   <div className="min-w-0">
-                    <div className="text-[11.5px] font-medium text-slate-200">
-                      <span className="mr-1.5 rounded bg-scada-panel px-1.5 py-0.5 text-[9px] text-tech-cyan ring-1 ring-scada-border">
+                    <div className="text-[12px] font-medium text-zinc-100">
+                      <span className="mr-1.5 rounded-full bg-white/[0.06] px-2 py-0.5 text-[10px] font-normal text-zinc-300">
                         {q.topicLabel}
                       </span>
                       {q.scenario}
                     </div>
-                    <div className="mt-1 text-[10.5px] text-slate-400">
+                    <div className="mt-1.5 text-[11px] text-zinc-400">
                       你的选择：
                       <span className={ok ? 'text-emerald-400' : 'text-red-400'}>
-                        {typeof chosen === 'number' ? `${OPTION_LETTERS[chosen]}. ${q.options[chosen]}` : '未作答'}
+                        {typeof chosen === 'number'
+                          ? `${OPTION_LETTERS[chosen]}. ${q.options[chosen]}`
+                          : '未作答'}
                       </span>
                       {!ok && (
                         <>
@@ -535,7 +587,7 @@ function ReportCard({
                         </>
                       )}
                     </div>
-                    <p className="mt-1 flex items-start gap-1 text-[10.5px] leading-relaxed text-slate-500">
+                    <p className="mt-1.5 flex items-start gap-1 text-[11px] leading-relaxed text-zinc-500">
                       <Lightbulb className="mt-0.5 h-3 w-3 shrink-0 text-amber-400" />
                       {q.explain}
                     </p>
@@ -604,51 +656,58 @@ export default function AssessmentView() {
   const record = buildRecordFromSession(session)
 
   return (
-    <div className="min-h-0 flex-1 overflow-y-auto p-4">
-      <div className="mx-auto w-full max-w-3xl space-y-3 pb-6">
+    <div className="absolute inset-0 overflow-y-auto px-6 pb-8 pt-20">
+      <div className="mx-auto w-full max-w-3xl space-y-3">
         <Stepper step={session.step} />
 
-        {session.step === 'pre' && (
-          <QuizRunner
-            questions={PRE_QUESTIONS}
-            answers={session.preAnswers}
-            startedAt={session.preStartedAt}
-            submitLabel="提交前测"
-            hint="前测：仅凭现有经验识别 SCADA 故障特征，提交前不显示答案，完成后记录得分与用时。"
-            onSelect={(qid, oi) => handleSelect('preAnswers', qid, oi)}
-            onSubmit={submitPre}
-          />
-        )}
+        <motion.div
+          key={session.step}
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.3, ease: EASE }}
+        >
+          {session.step === 'pre' && (
+            <QuizRunner
+              questions={PRE_QUESTIONS}
+              answers={session.preAnswers}
+              startedAt={session.preStartedAt}
+              submitLabel="提交前测"
+              hint="前测：仅凭现有经验识别 SCADA 故障特征，提交前不显示答案，完成后记录得分与用时。"
+              onSelect={(qid, oi) => handleSelect('preAnswers', qid, oi)}
+              onSubmit={submitPre}
+            />
+          )}
 
-        {session.step === 'guide' && (
-          <GuideCard
-            preScore={preScore}
-            onGoLab={() => setViewMode('lab')}
-            onGoChallenge={() => setViewMode('challenge')}
-            onNext={enterPost}
-          />
-        )}
+          {session.step === 'guide' && (
+            <GuideCard
+              preScore={preScore}
+              onGoLab={() => setViewMode('lab')}
+              onGoChallenge={() => setViewMode('challenge')}
+              onNext={enterPost}
+            />
+          )}
 
-        {session.step === 'post' && (
-          <QuizRunner
-            questions={POST_QUESTIONS}
-            answers={session.postAnswers}
-            startedAt={session.postStartedAt}
-            submitLabel="提交后测并生成报告"
-            hint="后测：同考点变式场景题，提交后立即生成学习增益对比报告卡。"
-            onSelect={(qid, oi) => handleSelect('postAnswers', qid, oi)}
-            onSubmit={submitPost}
-          />
-        )}
+          {session.step === 'post' && (
+            <QuizRunner
+              questions={POST_QUESTIONS}
+              answers={session.postAnswers}
+              startedAt={session.postStartedAt}
+              submitLabel="提交后测并生成报告"
+              hint="后测：同考点变式场景题，提交后立即生成学习增益对比报告卡。"
+              onSelect={(qid, oi) => handleSelect('postAnswers', qid, oi)}
+              onSubmit={submitPost}
+            />
+          )}
 
-        {session.step === 'report' && (
-          <ReportCard
-            record={record}
-            feedback={session.feedback}
-            onFeedbackChange={(v) => patch({ feedback: v })}
-            onRestart={restart}
-          />
-        )}
+          {session.step === 'report' && (
+            <ReportCard
+              record={record}
+              feedback={session.feedback}
+              onFeedbackChange={(v) => patch({ feedback: v })}
+              onRestart={restart}
+            />
+          )}
+        </motion.div>
       </div>
     </div>
   )

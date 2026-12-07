@@ -1,7 +1,7 @@
 import {
+  Area,
+  AreaChart,
   CartesianGrid,
-  Line,
-  LineChart,
   ReferenceLine,
   ResponsiveContainer,
   Tooltip,
@@ -13,6 +13,13 @@ import { fmtShort } from '../../lib/format'
 import { THRESHOLDS } from '../../lib/physics'
 import ChartPanel, { LegendItem } from './ChartPanel'
 
+const TOOLTIP_STYLE = {
+  backgroundColor: 'rgba(18,18,22,0.92)',
+  border: '1px solid rgba(255,255,255,0.08)',
+  borderRadius: 10,
+  fontSize: 11,
+}
+
 export default function TempVibrationChart() {
   const { selectedTurbine } = useSimulation()
   const data = selectedTurbine.history.map((p) => ({
@@ -23,99 +30,110 @@ export default function TempVibrationChart() {
 
   return (
     <ChartPanel
-      title="齿轮箱油温 & 主轴振动"
-      tag="°C / mm/s · 阈值告警"
+      title="油温 & 振动"
+      tag="°C / mm/s"
       className="h-full"
       legend={
         <>
-          <LegendItem color="#F59E0B" label="油温" />
-          <LegendItem color="#06B6D4" label="振动" />
-          <LegendItem color="#EF4444" label="告警阈值线" dashed />
+          <LegendItem color="#FBBF24" label="油温" />
+          <LegendItem color="#E2E8F0" label="振动" />
+          <LegendItem color="#F87171" label="阈值" dashed />
         </>
       }
     >
       {data.length === 0 ? (
-        <div className="flex h-full items-center justify-center text-[11px] text-slate-600">
+        <div className="flex h-full items-center justify-center text-[11px] text-zinc-600">
           正在采集数据…
         </div>
       ) : (
         <ResponsiveContainer width="100%" height="100%">
-          <LineChart data={data} margin={{ top: 8, right: 12, bottom: 0, left: -10 }}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#1E293B" vertical={false} />
+          <AreaChart data={data} margin={{ top: 8, right: 4, bottom: 0, left: 0 }}>
+            <defs>
+              <linearGradient id="wl-temp" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#FBBF24" stopOpacity={0.24} />
+                <stop offset="100%" stopColor="#FBBF24" stopOpacity={0} />
+              </linearGradient>
+              <linearGradient id="wl-vib" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#E2E8F0" stopOpacity={0.18} />
+                <stop offset="100%" stopColor="#E2E8F0" stopOpacity={0} />
+              </linearGradient>
+            </defs>
+            <CartesianGrid
+              strokeDasharray="3 3"
+              stroke="rgba(255,255,255,0.05)"
+              vertical={false}
+            />
             <XAxis
               dataKey="label"
-              tick={{ fill: '#64748B', fontSize: 10 }}
+              tick={{ fill: '#71717A', fontSize: 10 }}
               tickLine={false}
-              axisLine={{ stroke: '#1E293B' }}
+              axisLine={false}
               interval="preserveStartEnd"
-              minTickGap={24}
+              minTickGap={28}
             />
             <YAxis
               yAxisId="temp"
               domain={[40, 110]}
-              tick={{ fill: '#F59E0B', fontSize: 10 }}
+              tick={{ fill: '#71717A', fontSize: 10 }}
               tickLine={false}
-              axisLine={{ stroke: '#1E293B' }}
-              width={38}
+              axisLine={false}
+              width={32}
             />
             <YAxis
               yAxisId="vib"
               orientation="right"
               domain={[0, 8]}
-              tick={{ fill: '#06B6D4', fontSize: 10 }}
+              tick={{ fill: '#71717A', fontSize: 10 }}
               tickLine={false}
-              axisLine={{ stroke: '#1E293B' }}
-              width={38}
+              axisLine={false}
+              width={26}
             />
-            <Tooltip
-              contentStyle={{
-                backgroundColor: 'rgba(15,23,42,0.95)',
-                border: '1px solid #1E293B',
-                borderRadius: 6,
-                fontSize: 11,
-              }}
-              labelStyle={{ color: '#94A3B8' }}
-            />
+            <Tooltip contentStyle={TOOLTIP_STYLE} labelStyle={{ color: '#A1A1AA' }} />
             <ReferenceLine
               yAxisId="temp"
               y={THRESHOLDS.gearboxTempWarn}
-              stroke="#F59E0B"
+              stroke="#FBBF24"
               strokeDasharray="4 3"
+              strokeOpacity={0.45}
               strokeWidth={1}
             />
             <ReferenceLine
               yAxisId="temp"
               y={THRESHOLDS.gearboxTempFault}
-              stroke="#EF4444"
+              stroke="#F87171"
               strokeDasharray="4 3"
+              strokeOpacity={0.6}
               strokeWidth={1}
             />
             <ReferenceLine
               yAxisId="vib"
               y={THRESHOLDS.vibFault}
-              stroke="#EF4444"
+              stroke="#F87171"
               strokeDasharray="4 3"
+              strokeOpacity={0.6}
               strokeWidth={1}
             />
-            <Line
+            <Area
               yAxisId="temp"
               type="monotone"
               dataKey="油温"
-              stroke="#F59E0B"
-              strokeWidth={2}
+              stroke="#FBBF24"
+              strokeWidth={1.5}
+              fill="url(#wl-temp)"
               dot={false}
               isAnimationActive={false}
             />
-            <Line
+            <Area
               yAxisId="vib"
               type="monotone"
               dataKey="振动"
-              stroke="#06B6D4"
-              strokeWidth={2}
+              stroke="#E2E8F0"
+              strokeWidth={1.5}
+              fill="url(#wl-vib)"
               dot={false}
               isAnimationActive={false}
             />
-          </LineChart>
+          </AreaChart>
         </ResponsiveContainer>
       )}
     </ChartPanel>

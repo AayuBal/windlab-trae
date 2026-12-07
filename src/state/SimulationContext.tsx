@@ -138,6 +138,8 @@ interface SimulationValue {
   setPerspective: (on: boolean) => void
   setSelectedPart: (p: PartId | null) => void
   injectScenario: (id: ScenarioId) => void
+  /** 用户通过界面注入故障情景的累计次数（新手引导用，不影响任何业务逻辑） */
+  injectCount: number
   /** 对指定机组注入情景；silent=true 时不写注入类告警（闯关模式隐藏答案用） */
   injectScenarioAt: (turbineId: string, id: ScenarioId, silent?: boolean) => void
 }
@@ -155,6 +157,7 @@ export function SimulationProvider({ children }: { children: ReactNode }) {
   const [selectedPart, setSelectedPart] = useState<PartId | null>(null)
   const [alarms, setAlarms] = useState<Alarm[]>([])
   const [viewMode, setViewMode] = useState<ViewMode>('lab')
+  const [injectCount, setInjectCount] = useState<number>(0)
 
   // refs 供 interval 读取最新值，避免闭包陈旧
   const turbinesRef = useRef(turbines)
@@ -215,6 +218,7 @@ export function SimulationProvider({ children }: { children: ReactNode }) {
   const injectScenario = useCallback(
     (id: ScenarioId) => {
       injectScenarioAt(selectedTurbineId, id, false)
+      if (id !== 'S0') setInjectCount((c) => c + 1)
     },
     [injectScenarioAt, selectedTurbineId],
   )
@@ -294,6 +298,7 @@ export function SimulationProvider({ children }: { children: ReactNode }) {
     setPerspective,
     setSelectedPart,
     injectScenario,
+    injectCount,
     injectScenarioAt,
   }
 

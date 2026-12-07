@@ -1,13 +1,14 @@
 @import "tailwindcss";
 
-/* ===== Dark SCADA theme tokens (Tailwind v4 @theme) ===== */
+/* ===== Matte Obsidian 主题 token（Tailwind v4 @theme） ===== */
 @theme {
-  --color-scada-bg: #0b1120;
-  --color-scada-panel: #111827;
-  --color-scada-panel-2: #0f172a;
-  --color-scada-border: #1e293b;
-  --color-tech-cyan: #06b6d4;
-  --color-tech-cyan-dim: #0891b2;
+  /* 旧 SCADA token 保留命名，但数值全部切换为曜石工业风，避免残留青色发光 */
+  --color-scada-bg: #09090b;
+  --color-scada-panel: #121216;
+  --color-scada-panel-2: #18181b;
+  --color-scada-border: rgba(255, 255, 255, 0.08);
+  --color-tech-cyan: #e2e8f0;
+  --color-tech-cyan-dim: #a1a1aa;
 
   --font-mono: ui-monospace, "SFMono-Regular", "Menlo", "Monaco", "Consolas",
     "Liberation Mono", monospace;
@@ -21,48 +22,92 @@ body,
 
 body {
   margin: 0;
-  background-color: #0b1120;
+  background-color: #09090b;
   background-image:
-    radial-gradient(1200px 600px at 80% -10%, rgba(6, 182, 212, 0.08), transparent 60%),
-    radial-gradient(900px 500px at 10% 110%, rgba(16, 185, 129, 0.05), transparent 60%);
-  color: #e2e8f0;
+    radial-gradient(1200px 700px at 50% 112%, #111827 0%, transparent 70%),
+    radial-gradient(900px 520px at 50% -20%, rgba(255, 255, 255, 0.035), transparent 62%);
+  color: #fafafa;
   font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
     "Helvetica Neue", Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
 
-/* slim industrial scrollbars */
+/* ===== 悬浮毛玻璃岛：哑光磨砂 + 1px 微白内描边，无外发光 ===== */
+.island {
+  background-color: rgba(18, 18, 22, 0.72);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.65);
+}
+
+/* 全屏 3D 舞台的大气渐变：底部深靛灰 → 顶部纯黑曜石 */
+.stage-atmosphere {
+  background:
+    radial-gradient(1100px 620px at 50% 108%, #111827 0%, transparent 72%),
+    linear-gradient(180deg, #09090b 0%, #0b0d12 55%, #111827 100%);
+}
+
+/* slim scrollbars */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 ::-webkit-scrollbar-thumb {
-  background: #1e293b;
+  background: rgba(255, 255, 255, 0.12);
   border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #334155;
+  background: rgba(255, 255, 255, 0.22);
 }
 ::-webkit-scrollbar-track {
   background: transparent;
 }
 
-/* Recharts dark overrides */
+/* 滑块：极简纯白轨道 */
+input[type='range'].obsidian-range {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  outline: none;
+}
+input[type='range'].obsidian-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 12px;
+  width: 12px;
+  border-radius: 999px;
+  background: #fafafa;
+  border: none;
+  cursor: pointer;
+}
+input[type='range'].obsidian-range::-moz-range-thumb {
+  height: 12px;
+  width: 12px;
+  border-radius: 999px;
+  background: #fafafa;
+  border: none;
+  cursor: pointer;
+}
+
+/* Recharts 极简覆盖：去边框、极浅网格 */
 .recharts-cartesian-axis-tick text {
-  fill: #64748b;
+  fill: #71717a;
   font-size: 10px;
 }
 .recharts-cartesian-grid line {
-  stroke: #1e293b;
+  stroke: rgba(255, 255, 255, 0.05);
 }
 .recharts-tooltip-wrapper {
   outline: none;
 }
 .recharts-default-tooltip {
-  background-color: rgba(15, 23, 42, 0.95) !important;
-  border: 1px solid #1e293b !important;
-  border-radius: 6px !important;
+  background-color: rgba(18, 18, 22, 0.92) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-radius: 10px !important;
 }
 
 /* 2D SVG 兜底动画 */

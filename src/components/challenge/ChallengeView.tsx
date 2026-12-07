@@ -1,12 +1,13 @@
+import { useState } from 'react'
+import { AnimatePresence, motion } from 'framer-motion'
 import { ClipboardCheck, Cpu, Eye, Play, Target } from 'lucide-react'
-import Viewport3D from '../viewport/Viewport3D'
-import KpiCards from '../scada/KpiCards'
-import PowerChart from '../scada/PowerChart'
-import TempVibrationChart from '../scada/TempVibrationChart'
-import DiagnosisForm from './DiagnosisForm'
+import MonitorDrawer from '../layout/MonitorDrawer'
+import ChallengeGuideBar from './ChallengeGuideBar'
+import DiagnosisModal from './DiagnosisModal'
 import ResultModal from './ResultModal'
-import AiTutorPanel from '../ai/AiTutorPanel'
 import { useChallenge } from '../../state/ChallengeContext'
+
+const EASE: [number, number, number, number] = [0.22, 1, 0.36, 1]
 
 function StartCard({ onStart }: { onStart: () => void }) {
   const rules = [
@@ -32,15 +33,22 @@ function StartCard({ onStart }: { onStart: () => void }) {
     },
   ]
   return (
-    <div className="flex min-h-0 flex-1 items-center justify-center overflow-y-auto p-6">
-      <div className="w-full max-w-2xl rounded-2xl border border-scada-border bg-scada-panel/80 p-7">
+    <div className="absolute inset-0 z-10 flex items-center justify-center overflow-y-auto px-6 pb-8 pt-20">
+      <motion.div
+        initial={{ opacity: 0, y: 14 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.34, ease: EASE }}
+        className="island w-full max-w-2xl rounded-3xl p-7"
+      >
         <div className="flex items-center gap-3">
-          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-amber-500/15 ring-1 ring-amber-500/40">
-            <Target className="h-6 w-6 text-amber-400" />
+          <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/[0.06] ring-1 ring-white/[0.08]">
+            <Target className="h-5 w-5 text-amber-400" />
           </div>
           <div>
-            <h2 className="text-lg font-bold text-slate-100">故障诊断闯关挑战</h2>
-            <p className="text-[11px] text-slate-400">
+            <h2 className="text-lg font-semibold tracking-tight text-zinc-50">
+              故障诊断闯关挑战
+            </h2>
+            <p className="text-[11.5px] text-zinc-400">
               模拟真实风场值班场景 · 训练从现象到根因再到处置的完整诊断链路
             </p>
           </div>
@@ -52,69 +60,79 @@ function StartCard({ onStart }: { onStart: () => void }) {
             return (
               <div
                 key={r.title}
-                className="rounded-xl border border-scada-border bg-scada-bg/50 p-3"
+                className="rounded-2xl bg-white/[0.03] p-3.5 ring-1 ring-white/[0.06]"
               >
-                <div className="flex items-center gap-1.5 text-[12px] font-semibold text-slate-200">
-                  <Icon className="h-3.5 w-3.5 text-tech-cyan" />
+                <div className="flex items-center gap-1.5 text-[12.5px] font-medium text-zinc-100">
+                  <Icon className="h-3.5 w-3.5 text-zinc-400" />
                   {r.title}
                 </div>
-                <p className="mt-1 text-[10.5px] leading-relaxed text-slate-400">{r.desc}</p>
+                <p className="mt-1.5 text-[11px] leading-relaxed text-zinc-400">{r.desc}</p>
               </div>
             )
           })}
         </div>
 
-        <div className="mt-5 flex items-center justify-between rounded-xl border border-tech-cyan/30 bg-tech-cyan/5 px-4 py-3">
-          <div className="text-[11px] leading-relaxed text-slate-300">
+        <div className="mt-5 flex items-center justify-between gap-4 rounded-2xl bg-white/[0.03] px-4 py-3.5 ring-1 ring-white/[0.06]">
+          <div className="text-[11.5px] leading-relaxed text-zinc-400">
             提交后将立即评分，逐项对比
-            <span className="text-tech-cyan">「你的判断 vs 标准答案」</span>
+            <span className="text-zinc-100">「你的判断 vs 标准答案」</span>
             并生成可一键复制的标准运维工单 &amp; 诊断复盘卡。
           </div>
-          <button
+          <motion.button
+            whileTap={{ scale: 0.97 }}
             onClick={onStart}
-            className="ml-4 flex shrink-0 items-center gap-1.5 rounded-lg bg-tech-cyan/20 px-5 py-2.5 text-[13px] font-semibold text-tech-cyan ring-1 ring-tech-cyan/50 transition hover:bg-tech-cyan/30"
+            className="flex shrink-0 items-center gap-1.5 rounded-full bg-zinc-100 px-5 py-2.5 text-[12.5px] font-semibold text-zinc-900 transition-colors hover:bg-white"
           >
-            <Play className="h-4 w-4" />
+            <Play className="h-3.5 w-3.5" />
             开始随机抽题
-          </button>
+          </motion.button>
         </div>
-      </div>
+      </motion.div>
     </div>
   )
 }
 
-export default function ChallengeView() {
+export default function ChallengeView({
+  drawerOpen,
+  onToggleDrawer,
+}: {
+  drawerOpen: boolean
+  onToggleDrawer: () => void
+}) {
   const { phase, startChallenge } = useChallenge()
+  const [formOpen, setFormOpen] = useState(false)
 
   if (phase === 'idle') {
     return <StartCard onStart={startChallenge} />
   }
 
+  // 抽屉底部居中导引条（覆盖 Viewport3D 的情景条）
+  const guideBarOffset = drawerOpen ? 'right-[388px]' : 'right-4'
+
   return (
-    <div className="flex min-h-0 flex-1 gap-2 p-2">
-      {/* 左：3D 透视巡检 */}
-      <div className="h-full w-[43%] min-w-0">
-        <Viewport3D />
-      </div>
+    <>
+      <MonitorDrawer
+        mode="challenge"
+        collapsed={!drawerOpen}
+        onToggle={onToggleDrawer}
+        onOpenForm={() => setFormOpen(true)}
+      />
 
-      {/* 中：遥测曲线 + 诊断工单 */}
-      <div className="flex h-full min-h-0 flex-1 min-w-0 flex-col gap-2">
-        <KpiCards />
-        <div className="h-[158px] shrink-0">
-          <PowerChart />
-        </div>
-        <div className="h-[158px] shrink-0">
-          <TempVibrationChart />
-        </div>
-        <div className="min-h-0 flex-1">
-          <DiagnosisForm />
-        </div>
-      </div>
+      {/* 闯关模式底部居中导引条（z-20，覆盖 Viewport3D 的情景条） */}
+      <AnimatePresence initial={false}>
+        {phase === 'running' && (
+          <div
+            key="challenge-guide"
+            className={`pointer-events-none absolute bottom-4 left-[272px] z-20 flex justify-center ${guideBarOffset}`}
+          >
+            <ChallengeGuideBar onOpenForm={() => setFormOpen(true)} />
+          </div>
+        )}
+      </AnimatePresence>
 
-      {/* 右：AI 诊断导师 */}
-      <AiTutorPanel />
+      <DiagnosisModal open={formOpen} onClose={() => setFormOpen(false)} />
 
       {phase === 'submitted' && <ResultModal />}
-    </div>
+    </>
   )
 }
